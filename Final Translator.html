@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Translator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-white {
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+        .glow-grey {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+        .input-focus {
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        .ltr {
+            direction: ltr;
+            text-align: left;
+        }
+        /* Simple white button - no glow */
+        .translate-btn {
+            position: relative;
+            background: #ffffff;
+            color: #000000;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .translate-btn:hover {
+            background: #f8f8f8;
+            transform: translateY(-2px);
+        }
+        .translate-btn:active {
+            transform: translateY(0);
+        }
+        .spinner {
+            border: 2px solid rgba(0,0,0,0.3);
+            border-top: 2px solid #000000;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .title-glow {
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16">
+                <h1 class="text-5xl md:text-7xl font-black title-glow mb-6">
+                    Language Translator
+                </h1>
+                <div class="w-24 h-1 bg-white mx-auto rounded-full glow-white mb-6"></div>
+            </div>
+
+            <div class="glass rounded-3xl p-8 md:p-12 shadow-2xl glow-white">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                    <div>
+                        <div class="flex items-center mb-8">
+                            <label class="text-xl font-bold w-16 text-gray-300">From:</label>
+                            <select id="sourceLang" class="flex-1 bg-gray-900/80 border border-gray-700 rounded-2xl px-6 py-4 text-lg font-medium focus:outline-none input-focus hover:border-gray-500 transition-all duration-200">
+                                <option value="auto">Auto-detect</option>
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="ar">Arabic</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                            </select>
+                        </div>
+                        <textarea 
+                            id="sourceText" 
+                            placeholder="Enter text to translate..." 
+                            class="w-full h-72 p-8 bg-gray-900/90 border-2 border-gray-800 rounded-3xl text-lg font-medium leading-relaxed resize-none focus:outline-none input-focus hover:border-gray-600 transition-all duration-200 placeholder-gray-500 ltr"
+                            rows="8"
+                        ></textarea>
+                        <div class="flex justify-between mt-4">
+                            <div id="detectedLang" class="text-sm text-gray-400 font-medium"></div>
+                            <div id="charCount" class="text-xs text-gray-500">0 / 5000 characters</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col h-full">
+                        <div class="flex items-center justify-between mb-8">
+                            <label class="text-xl font-bold w-16 text-gray-300">To:</label>
+                            <button id="swapBtn" class="p-4 bg-gray-900/80 hover:bg-gray-800 rounded-2xl transition-all duration-200 hover:scale-110 glow-grey mx-6 border border-gray-700 hover:border-gray-500">
+                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                                </svg>
+                            </button>
+                            <select id="targetLang" class="flex-1 bg-gray-900/80 border border-gray-700 rounded-2xl px-6 py-4 text-lg font-medium focus:outline-none input-focus hover:border-gray-500 transition-all duration-200">
+                                <option value="en">English</option>
+                                <option value="hi">Hindi</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="ar">Arabic</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="zh">Chinese</option>
+                            </select>
+                        </div>
+                        <textarea 
+                            id="targetText" 
+                            class="w-full h-72 p-8 bg-gray-900/90 border-2 border-gray-800 rounded-3xl text-lg font-medium leading-relaxed resize-none focus:outline-none input-focus hover:border-gray-600 transition-all duration-200 placeholder-gray-500"
+                            rows="8"
+                            readonly
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-6 justify-center mt-16">
+                    <button 
+                        id="translateBtn" 
+                        class="translate-btn flex-1 px-12 py-6 text-xl font-black rounded-3xl shadow-2xl transition-all duration-300 active:scale-95 flex items-center justify-center"
+                    >
+                        TRANSLATE
+                    </button>
+                    <button 
+                        id="clearBtn"
+                        class="px-12 py-6 bg-gray-800 hover:bg-gray-700 text-xl font-bold rounded-3xl transition-all duration-300 hover:scale-105 border-2 border-gray-700 hover:border-gray-500"
+                    >
+                        CLEAR
+                    </button>
+                </div>
+
+                <div id="status" class="text-center mt-8 text-lg font-medium hidden px-8 py-4 rounded-2xl bg-gray-900/50 border border-gray-700"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sourceLang = document.getElementById('sourceLang');
+        const targetLang = document.getElementById('targetLang');
+        const sourceText = document.getElementById('sourceText');
+        const targetText = document.getElementById('targetText');
+        const swapBtn = document.getElementById('swapBtn');
+        const translateBtn = document.getElementById('translateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const detectedLang = document.getElementById('detectedLang');
+        const status = document.getElementById('status');
+        const charCount = document.getElementById('charCount');
+
+        let isTranslating = false;
+
+        const rtlLanguages = ['hi', 'ar'];
+        function setTextDirection(lang, element) {
+            if (rtlLanguages.includes(lang)) {
+                element.classList.add('rtl');
+                element.classList.remove('ltr');
+            } else {
+                element.classList.add('ltr');
+                element.classList.remove('rtl');
+            }
+        }
+
+        sourceText.addEventListener('input', updateCharCount);
+        function updateCharCount() {
+            const count = sourceText.value.length;
+            charCount.textContent = `${count} / 5000 characters`;
+            if (count > 4500) {
+                charCount.className = 'text-xs text-red-400';
+            } else {
+                charCount.className = 'text-xs text-gray-500';
+            }
+        }
+
+        swapBtn.addEventListener('click', swapLanguages);
+        translateBtn.addEventListener('click', translateText);
+        clearBtn.addEventListener('click', clearAll);
+
+        async function translateText() {
+            const fullText = sourceText.value.trim();
+            if (!fullText) return;
+
+            isTranslating = true;
+            showLoading(true);
+
+            try {
+                const result = await googleTranslatePerfect(fullText);
+                
+                if (result) {
+                    const perfectResult = fixPunctuation(result, fullText);
+                    showSuccess(perfectResult);
+                } else {
+                    showError('Translation service unavailable');
+                }
+                
+            } catch (error) {
+                showError('Translation failed');
+            } finally {
+                isTranslating = false;
+                showLoading(false);
+            }
+        }
+
+        async function googleTranslatePerfect(text) {
+            try {
+                const sl = sourceLang.value === 'auto' ? 'auto' : sourceLang.value;
+                const tl = targetLang.value;
+                
+                const params = new URLSearchParams({
+                    client: 'gtx',
+                    sl: sl,
+                    tl: tl,
+                    dt: 't',
+                    ie: 'UTF-8',
+                    oe: 'UTF-8',
+                    q: text
+                });
+                
+                const url = `https://translate.googleapis.com/translate_a/single?${params}`;
+                
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                let translation = '';
+                if (data[0]) {
+                    for (let segment of data[0]) {
+                        translation += segment[0] || '';
+                    }
+                }
+                
+                if (sl === 'auto' && data[2]) {
+                    detectedLang.textContent = `Detected: ${data[2]}`;
+                    setTextDirection(data[2], sourceText);
+                }
+                
+                setTextDirection(tl, targetText);
+                
+                return translation.trim();
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function fixPunctuation(translated, original) {
+            let fixed = translated;
+            
+            fixed = fixed.replace(/([।,!?])(?=[^\s])/g, '$1 ');
+            fixed = fixed.replace(/([।,!?])\s+/g, '$1 ');
+            fixed = fixed.replace(/([.!?,:;])(?=[a-zA-Z\u0900-\u097F])/g, '$1 ');
+            fixed = fixed.replace(/\s+([.!?,:;])/g, '$1');
+            fixed = fixed.replace(/([।])\s*([^\s\u0900-\u097F])/g, '$1 $2');
+            fixed = fixed.replace(/([“"'])(.*?[^“"' ])([“"'])/g, '$1$2$3');
+            fixed = fixed.replace(/\s+/g, ' ').trim();
+            
+            return fixed;
+        }
+
+        function showSuccess(text) {
+            targetText.value = text;
+            status.textContent = `Translation complete (${text.length} chars)`;
+            status.classList.remove('hidden', 'bg-red-900/50');
+            status.classList.add('bg-emerald-900/30', 'border-emerald-800/50');
+        }
+
+        function showError(message) {
+            targetText.value = message;
+            status.textContent = message;
+            status.classList.remove('hidden', 'bg-emerald-900/30');
+            status.classList.add('bg-red-900/50', 'border-red-800/50');
+        }
+
+        function showLoading(show) {
+            if (show) {
+                translateBtn.innerHTML = 'Translating... <div class="spinner inline-block ml-3 align-middle"></div>';
+                translateBtn.style.background = '#e0e0e0';
+            } else {
+                translateBtn.innerHTML = 'TRANSLATE';
+                translateBtn.style.background = '#ffffff';
+            }
+        }
+
+        function swapLanguages() {
+            const tempLang = sourceLang.value;
+            const tempText = sourceText.value;
+            sourceLang.value = targetLang.value;
+            targetLang.value = tempLang === 'auto' ? 'en' : tempLang;
+            sourceText.value = targetText.value;
+            targetText.value = tempText;
+            setTextDirection(sourceLang.value, sourceText);
+            setTextDirection(targetLang.value, targetText);
+            updateCharCount();
+        }
+
+        function clearAll() {
+            sourceText.value = '';
+            targetText.value = '';
+            detectedLang.textContent = '';
+            status.classList.add('hidden');
+            charCount.textContent = '0 / 5000 characters';
+            sourceText.classList.remove('rtl');
+            sourceText.classList.add('ltr');
+            targetText.classList.remove('rtl');
+            targetText.classList.add('ltr');
+            sourceText.focus();
+            updateCharCount();
+        }
+
+        updateCharCount();
+        setTextDirection('auto', sourceText);
+        setTextDirection(targetLang.value, targetText);
+        sourceText.focus();
+    </script>
+</body>
+</html>
